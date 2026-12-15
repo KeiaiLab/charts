@@ -20,7 +20,7 @@ entries:
         url: https://raw.githubusercontent.com/keiailab/keiailab-commons/main/charts/keiailab-helm-signing-public.asc
     apiVersion: v2
     appVersion: 0.13.0
-    created: '2026-12-14T14:18:35.708886151Z'
+    created: '2026-12-15T00:07:12.541785591Z'
     description: 'Keiailab commons Helm library chart. downstream consumer 가 공유하는
       partial helper (commonLabels / observability.serviceMonitor 등) 를 제공한다. type:
       library — consumer chart 가 dependency 로 import. '
@@ -49,27 +49,39 @@ entries:
   - annotations:
       artifacthub.io/category: database
       artifacthub.io/changes: |
-        - kind: added
-          description: "MongoDBSharded member exporter sidecars (monitoring.members: Enabled) read spec.monitoring.exporter.resources, one entry at a time. An unset entry keeps the built-in value (requests 50m/64Mi, limits 200m/256Mi), a limit of 0 removes that limit, and a value that is set wins over a built-in one. With the block unset the pod spec is unchanged and nothing rolls."
+        - kind: changed
+          description: "Aligned Artifact Hub metadata (Seamless Upgrades capability, v1beta1 CRDs including MongoDBSearch/MongoDBSearchIndex, accurate description/keywords) with the operator's tested feature set."
+        - kind: fixed
+          description: "Corrected Helm chart README installation commands (OCI and keiailab.github.io/charts), default image repository (ghcr.io/keiailab/mongodb-operator), and v1beta1 manifest examples."
       artifacthub.io/containsSecurityUpdates: 'false'
       artifacthub.io/crds: |
         - kind: MongoDB
-          version: v1alpha1
+          version: v1beta1
           name: mongodbs.mongodb.keiailab.com
           displayName: MongoDB ReplicaSet
           description: Deploys and manages a MongoDB ReplicaSet cluster
         - kind: MongoDBSharded
-          version: v1alpha1
+          version: v1beta1
           name: mongodbshardeds.mongodb.keiailab.com
           displayName: MongoDB Sharded Cluster
           description: Deploys and manages a MongoDB Sharded cluster with config servers, shards, and mongos routers
+        - kind: MongoDBSearch
+          version: v1beta1
+          name: mongodbsearches.mongodb.keiailab.com
+          displayName: MongoDB Search (mongot)
+          description: Enables self-managed $search and $vectorSearch via mongot sidecars (public preview, opt-in)
+        - kind: MongoDBSearchIndex
+          version: v1beta1
+          name: mongodbsearchindices.mongodb.keiailab.com
+          displayName: MongoDB Search Index
+          description: Declaratively manages $search and $vectorSearch indexes (public preview, opt-in)
         - kind: MongoDBBackup
-          version: v1alpha1
+          version: v1beta1
           name: mongodbbackups.mongodb.keiailab.com
           displayName: MongoDB Backup
-          description: Creates and manages MongoDB backups to S3 or PVC storage
+          description: Creates MongoDB backups to S3 or PVC storage (experimental, gated off by default)
       artifacthub.io/crdsExamples: |
-        - apiVersion: mongodb.keiailab.com/v1alpha1
+        - apiVersion: mongodb.keiailab.com/v1beta1
           kind: MongoDB
           metadata:
             name: my-mongodb
@@ -87,7 +99,7 @@ entries:
                 name: mongodb-admin
             monitoring:
               enabled: true
-        - apiVersion: mongodb.keiailab.com/v1alpha1
+        - apiVersion: mongodb.keiailab.com/v1beta1
           kind: MongoDBSharded
           metadata:
             name: my-sharded
@@ -106,24 +118,16 @@ entries:
                 size: 20Gi
             mongos:
               replicas: 2
-        - apiVersion: mongodb.keiailab.com/v1alpha1
-          kind: MongoDBBackup
+        - apiVersion: mongodb.keiailab.com/v1beta1
+          kind: MongoDBSearch
           metadata:
-            name: my-backup
+            name: my-search
             namespace: database
           spec:
-            clusterRef:
-              name: my-mongodb
+            source:
               kind: MongoDB
-            type: full
-            compression: true
-            storage:
-              type: s3
-              s3:
-                bucket: mongodb-backups
-                endpoint: https://s3.amazonaws.com
-                credentialsRef:
-                  name: s3-credentials
+              mongodbResourceRef:
+                name: my-mongodb
       artifacthub.io/images: |
         - name: mongodb-operator
           image: ghcr.io/keiailab/mongodb-operator:v1.16.18
@@ -141,33 +145,34 @@ entries:
           url: https://github.com/keiailab/mongodb-operator
         - name: MongoDB Documentation
           url: https://www.mongodb.com/docs/
-        - name: Design Assets
-          url: https://github.com/KeiaiLab/mongodb-operator/blob/main/docs/BRANDING.md
+        - name: Search ($search/$vectorSearch) Guide
+          url: https://github.com/keiailab/mongodb-operator/blob/main/docs/advanced/search.md
+        - name: Changelog
+          url: https://github.com/keiailab/mongodb-operator/blob/main/CHANGELOG.md
       artifacthub.io/maturity: stable
       artifacthub.io/operator: 'true'
-      artifacthub.io/operatorCapabilities: Auto Pilot
+      artifacthub.io/operatorCapabilities: Seamless Upgrades
       artifacthub.io/prerelease: 'false'
       artifacthub.io/recommendations: |
         - url: https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack
         - url: https://artifacthub.io/packages/helm/cert-manager/cert-manager
       artifacthub.io/screenshots: |
-        - title: Keiailab MongoDB Operator centered service symbol
-          url: https://raw.githubusercontent.com/KeiaiLab/mongodb-operator/main/docs/branding/symbol.png
-        - title: Keiailab MongoDB Operator social cover
+        - title: Keiailab MongoDB Operator overview
           url: https://raw.githubusercontent.com/KeiaiLab/mongodb-operator/main/docs/branding/cover.png
       artifacthub.io/signKey: |
         fingerprint: F1A6893583E632A757FF6767F3CC8C6AEC9CEB08
         url: https://raw.githubusercontent.com/KeiaiLab/mongodb-operator/main/charts/keiailab-helm-signing-public.asc
     apiVersion: v2
     appVersion: 1.16.18
-    created: '2026-12-14T14:18:35.731209599Z'
+    created: '2026-12-15T00:07:12.560489348Z'
     dependencies:
     - name: keiailab-commons
       repository: oci://ghcr.io/keiailab/charts
       version: 0.8.0
-    description: A Kubernetes Operator for MongoDB — ReplicaSets, Sharded Clusters
-      with auto scale-out, S3/PVC Backup, TLS, and LDAP. MIT licensed.
-    digest: cf8556b83d5009069886b97510a3c8cf2a7764020644cd86c3ef7cca3ba11631
+    description: Lightweight MIT Kubernetes Operator for vanilla MongoDB 8.0–9.0 —
+      ReplicaSets, Sharded Clusters, self-managed $search/$vectorSearch (mongot),
+      TLS, and Prometheus monitoring.
+    digest: f57cd212a46763edce39b4b4d405a772289ff18d00c241ccbe05927fa37d036a
     home: https://github.com/keiailab/mongodb-operator
     icon: https://raw.githubusercontent.com/KeiaiLab/mongodb-operator/main/docs/branding/symbol.png
     keywords:
@@ -175,17 +180,17 @@ entries:
     - database
     - nosql
     - operator
+    - kubernetes-operator
+    - mongodb-operator
     - replicaset
     - sharded-cluster
-    - backup
-    - kubernetes
-    - external-secrets
-    - mongodb-operator
-    - kubernetes-operator
-    - mongodb-backup
-    - pitr
-    - ldap
+    - sharding
     - mongos
+    - mongot
+    - vector-search
+    - tls
+    - prometheus
+    - kubernetes
     - helm
     kubeVersion: ">=1.26.0-0"
     maintainers:
@@ -197,8 +202,8 @@ entries:
     - https://github.com/keiailab/mongodb-operator
     type: application
     urls:
-    - oci://ghcr.io/keiailab/charts/mongodb-operator:1.16.18
-    version: 1.16.18
+    - oci://ghcr.io/keiailab/charts/mongodb-operator:1.16.19
+    version: 1.16.19
   nodevitals:
   - annotations:
       artifacthub.io/category: monitoring-logging
@@ -225,7 +230,7 @@ entries:
           url: https://raw.githubusercontent.com/KeiaiLab/nodevitals/main/docs/branding/symbol.png
     apiVersion: v2
     appVersion: 0.9.4
-    created: '2026-12-14T14:18:35.732410402Z'
+    created: '2026-12-15T00:07:12.561429945Z'
     description: Unified hardware telemetry agent for Kubernetes nodes
     digest: 3fc0ae1722bf5aee995c6abe4186e1cc38bd06205d5243bf563822531ba0d473
     home: https://github.com/keiailab/nodevitals
@@ -265,7 +270,7 @@ entries:
       artifacthub.io/operator: 'true'
     apiVersion: v2
     appVersion: v0.10.3
-    created: '2026-12-14T14:18:35.733171133Z'
+    created: '2026-12-15T00:07:12.562035667Z'
     description: A Kubernetes Operator for the Qdrant vector database — declarative
       QdrantCluster/QdrantCollection management, distributed (Raft) clusters, automatic
       shard rebalancing, replication-factor repair, and drain-based scale-in. MIT
@@ -390,7 +395,7 @@ entries:
           url: https://raw.githubusercontent.com/KeiaiLab/valkey-operator/main/docs/branding/symbol.png
     apiVersion: v2
     appVersion: 1.5.5
-    created: '2026-12-14T14:18:35.737357071Z'
+    created: '2026-12-15T00:07:12.565232391Z'
     dependencies:
     - name: keiailab-commons
       repository: oci://ghcr.io/keiailab/charts
@@ -421,4 +426,4 @@ entries:
     urls:
     - oci://ghcr.io/keiailab/charts/valkey-operator:1.5.5
     version: 1.5.5
-generated: '2026-12-14T14:18:35Z'
+generated: '2026-12-15T00:07:12Z'
